@@ -15,7 +15,7 @@ Nhấp đúp vào `index.html` (hoặc chuột phải → Open with → Chrome/E
 |---|---|
 | **Tổng quan** | Tiến độ tổng, thống kê, lộ trình theo chương |
 | **Lý thuyết** | 36 câu tự luận (đúng đề cương) + dàn ý, công thức, “ý chính cần nhớ”, đánh dấu đã nắm / bookmark; **video bài giảng** phát ngay trong trang, chia đôi màn hình với nội dung |
-| **Trắc nghiệm** | 180 câu: 55 câu chính thức trong đề cương + 125 câu mở rộng, mỗi câu có giải thích và ghi chú |
+| **Trắc nghiệm** | 55 câu chính thức trong đề cương, mỗi câu có giải thích và ghi chú |
 | **Bài tập** | Dạng 1: BT1–BT4 có lời giải từng bước; Dạng 2: 3 ví dụ mạch + 2 bài thiết kế (sao/tam giác đảo chiều, tuần tự 3 động cơ Auto/Manual) |
 | **Công thức** | 51 công thức gom theo 8 nhóm |
 | **Tiến độ** | Độ chính xác, lịch sử làm bài, xuất/nhập tiến độ JSON |
@@ -40,7 +40,7 @@ web/
 │     ├─ data-theory-1.js   câu 1–14
 │     ├─ data-theory-2.js   câu 15–27
 │     ├─ data-theory-3.js   câu 28–36
-│     ├─ data-quiz.js       180 câu trắc nghiệm
+│     ├─ data-quiz.js       55 câu trắc nghiệm (đề cương)
 │     ├─ data-exercises.js  bài tập + lời giải
 │     ├─ data-formulas.js   sổ tay công thức
 │     └─ app.js             toàn bộ logic giao diện
@@ -53,7 +53,7 @@ Mở file tương ứng trong `assets/js/`, thêm một object theo mẫu:
 
 ```js
 // Trắc nghiệm
-{ id:'x126', ch:'C1', src:'Mở rộng', lvl:2,
+{ id:'dc56', ch:'C1', src:'Đề cương', lvl:2,
   q:'Nội dung câu hỏi?',
   opts:['Đáp án A','Đáp án B','Đáp án C','Đáp án D'], a:2,
   ex:'Giải thích vì sao C đúng.',

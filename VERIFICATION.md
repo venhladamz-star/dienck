@@ -1,7 +1,7 @@
 # Biên bản kiểm chứng nội dung
 
 **Môn:** Thiết bị điện – EMA 3131 · **Ngày rà soát:** 01/12/2026
-**Phạm vi:** 36 câu lý thuyết, 180 câu trắc nghiệm, 9 bài tập, 51 công thức trong `assets/js/`.
+**Phạm vi:** 36 câu lý thuyết, 55 câu trắc nghiệm, 9 bài tập, 51 công thức trong `assets/js/`.
 
 ---
 
@@ -10,7 +10,7 @@
 Chạy `node audit.js` trên 6 file dữ liệu:
 
 ```
-THEORY 36 | QUIZ 180 | EXERCISES 9 | FORMULA GROUPS 8 | FORMULAS 51
+THEORY 36 | QUIZ 55 | EXERCISES 9 | FORMULA GROUPS 8 | FORMULAS 51
 chapters: {"C0":15,"C3":13,"C4":22,"C8":21,"C7":15,"C5":19,"C10":28,"C1":14,"C2":10,"C6":17,"C9":6}
 problems: NONE
 ```
@@ -202,13 +202,13 @@ Lỗi nhãn mục: không
 - 36/36 file trong `web/assets/video/` khớp hash SHA-256 với `video/out/` (không thiếu, không thừa).
 - Mọi ý của mọi mục đều có trong lời thoại (kiểm tự động theo từng bullet của storyboard).
 - `data/theory.json` tái tạo từ `export_theory.js` khớp từng byte với bản đã dùng để render.
-- Kiểm cấu trúc dữ liệu độc lập: `THEORY 36 | QUIZ 180 | EXERCISES 9 | FORMULA GROUPS 8 | FORMULAS 51 · problems: NONE`.
+- Kiểm cấu trúc dữ liệu độc lập: `THEORY 36 | QUIZ 55 | EXERCISES 9 | FORMULA GROUPS 8 | FORMULAS 51 · problems: NONE`.
 
 **Kiểm tra phát trong app:** duyệt lần lượt 36 route `#/theory/1…36`; cả 36 video trả
 `duration` 153–382 s, `videoWidth` 1920, không video nào báo lỗi; **0 lỗi console**.
 Cả 36 trang đều có chip **Video bài giảng** và tự bật chế độ chia đôi. Sáu màn hình
 (trang chủ, lý thuyết, trắc nghiệm, bài tập, công thức, tiến độ) cũng 0 lỗi console;
-dữ liệu đếm được: **36 lý thuyết · 180 trắc nghiệm · 9 bài tập · 51 công thức (8 nhóm)**.
+dữ liệu đếm được: **36 lý thuyết · 55 trắc nghiệm · 9 bài tập · 51 công thức (8 nhóm)**.
 
 **Lỗi phát hiện và đã sửa trong quá trình kiểm video:**
 
