@@ -6,9 +6,17 @@
 
   /* ---------- data ---------- */
   const THEORY = window.THEORY || [];
-  const QUIZ = window.QUIZ || [];
+  const QUIZ = window.QUIZ || [];              // 55 câu chính thức (đề cương) — giữ riêng
+  const QUIZ_BANK = window.QUIZ_BANK || [];     // ngân hàng luyện thêm (cùng dạng câu hỏi)
+  const ALL_QUIZ = QUIZ.concat(QUIZ_BANK);
   const EXERCISES = window.EXERCISES || [];
   const FORMULAS = window.FORMULAS || [];
+
+  const TYPE_LABELS = {
+    'khai-niem':'Khái niệm', 'phan-loai':'Phân loại', 'cau-tao':'Cấu tạo',
+    'nguyen-ly':'Nguyên lý', 'cong-thuc':'Công thức', 'thong-so':'Thông số',
+    'ung-dung':'Ứng dụng', 'so-sanh':'So sánh', 'tinh-huong':'Tình huống'
+  };
 
   const CHAPTERS = [
     { id:'C0',  name:'Nền tảng khí cụ điện', short:'Nền tảng' },
@@ -199,7 +207,7 @@
     $('#sideHint').textContent = done >= 80 ? 'Sắp sẵn sàng — ôn lại các câu đánh dấu và làm đề thử.'
       : done >= 40 ? 'Đà tốt. Ưu tiên phần còn trống trong bảng chương.'
       : 'Bắt đầu từ 5 câu lý thuyết, sau đó làm 10 câu trắc nghiệm.';
-    $('#qCount').textContent = QUIZ.length;
+    $('#qCount').textContent = QUIZ.length + (QUIZ_BANK.length ? '+' + QUIZ_BANK.length : '');
   }
 
   function overall () {
@@ -234,7 +242,7 @@
 
     const chapRows = CHAPTERS.map(c => {
       const ts = THEORY.filter(t => t.ch === c.id);
-      const qs = QUIZ.filter(q => q.ch === c.id);
+      const qs = ALL_QUIZ.filter(q => q.ch === c.id);
       const tl = ts.filter(t => S.learned[t.id]).length;
       const qc = qs.reduce((a,q) => a + qStat(q.id).c, 0);
       const qa = qs.reduce((a,q) => a + qStat(q.id).s, 0);
@@ -253,10 +261,11 @@
         <div class="card hero-copy">
           <span class="eyebrow">EMA 3131 · Học kỳ 2024–2025</span>
           <h1 class="display">Ôn đúng chỗ,<br><em>nhớ đúng câu.</em></h1>
-          <p class="lead">Bộ đáp án 36 câu lý thuyết, ${QUIZ.length} câu trắc nghiệm có giải thích, lời giải 4 bài tập tính toán và 2 mạch điều khiển — bám sát đề cương chính thức.</p>
+          <p class="lead">Bộ đáp án 36 câu lý thuyết, ${QUIZ.length} câu trắc nghiệm chính thức${QUIZ_BANK.length ? ' + ' + QUIZ_BANK.length + ' câu luyện thêm cùng dạng' : ''}, lời giải 4 bài tập tính toán và 2 mạch điều khiển.</p>
           <div class="hero-meta">
             <span class="tag lime">36 câu tự luận</span>
-            <span class="tag">${QUIZ.length} câu trắc nghiệm</span>
+            <span class="tag">${QUIZ.length} câu chính thức</span>
+            ${QUIZ_BANK.length ? `<span class="tag">${QUIZ_BANK.length} câu luyện thêm</span>` : ''}
             <span class="tag">9 bài tập</span>
             <span class="tag">Sổ tay công thức</span>
           </div>
@@ -279,7 +288,7 @@
             <span><i style="background:var(--lime)"></i>Lý thuyết ${pct(tDone,tAll)}%</span>
             <span><i style="background:var(--cyan)"></i>Trắc nghiệm ${acc}%</span>
           </div>
-          <p style="font-size:11.5px;color:var(--dim);text-align:center;margin:0">${answered}/${QUIZ.length} câu trắc nghiệm đã làm ít nhất một lần</p>
+          <p style="font-size:11.5px;color:var(--dim);text-align:center;margin:0">${answered}/${ALL_QUIZ.length} câu trắc nghiệm đã làm ít nhất một lần</p>
         </div>
       </section>
 
@@ -292,7 +301,7 @@
         <div class="stat">
           <div class="stat-top"><svg class="ic"><use href="#i-quiz"/></svg>Đã làm</div>
           <b>${quizSeen()}<span>lượt</span></b>
-          <div class="stat-bar"><i style="width:${pct(quizSeen(), QUIZ.length*2)}%"></i></div>
+          <div class="stat-bar"><i style="width:${pct(quizSeen(), ALL_QUIZ.length*2)}%"></i></div>
         </div>
         <div class="stat">
           <div class="stat-top"><svg class="ic"><use href="#i-check"/></svg>Trả lời đúng</div>
@@ -320,7 +329,7 @@
           <span class="mode-icon"><svg class="ic"><use href="#i-quiz"/></svg></span>
           <h3>Trắc nghiệm</h3>
           <p>Luyện theo chương hoặc thi thử toàn bộ. Mỗi câu đều có giải thích ngay sau khi chọn.</p>
-          <div class="mode-foot"><span>${QUIZ.length} câu · ${CHAPTERS.length} chương</span><svg class="ic"><use href="#i-arrow"/></svg></div>
+          <div class="mode-foot"><span>${QUIZ.length} chính thức${QUIZ_BANK.length ? ' + ' + QUIZ_BANK.length + ' luyện thêm' : ''} · ${CHAPTERS.length} chương</span><svg class="ic"><use href="#i-arrow"/></svg></div>
         </a>
         <a class="card card-hover mode" href="#/exercises">
           <span class="mode-icon"><svg class="ic"><use href="#i-tools"/></svg></span>
@@ -547,39 +556,60 @@
      QUIZ
      ============================================================ */
   let qSetup = { ch:new Set(), count:20, instant:true, shuffle:true };
+  let qBank = 'official'; // 'official' = 55 câu đề cương | 'extra' = ngân hàng luyện thêm
+  const bankList = () => qBank === 'extra' ? QUIZ_BANK : QUIZ;
+  const bankName = b => b === 'extra' ? 'Luyện thêm' : 'Đề cương';
+  function bankStats (pool) {
+    let seen = 0, correct = 0;
+    pool.forEach(q => { const st = qStat(q.id); seen += st.s || 0; correct += st.c || 0; });
+    return { seen, correct, acc: seen ? pct(correct, seen) : 0 };
+  }
 
   function renderQuiz () {
     if (quizState && quizState.phase === 'run') { renderQuizRun(); return; }
     if (quizState && quizState.phase === 'result') { renderQuizResult(); return; }
 
-    const chaptersWithCount = CHAPTERS.map(c => ({ c, n:QUIZ.filter(q => q.ch === c.id).length })).filter(x => x.n);
+    const pool = bankList();
+    const stBank = bankStats(pool);
+    const chaptersWithCount = CHAPTERS.map(c => ({ c, n:pool.filter(q => q.ch === c.id).length })).filter(x => x.n);
+    const countChoices = pool.length > 60 ? [10,20,30,50,80,100] : [10,20,30,50];
+    if (qSetup.count !== 0 && !countChoices.includes(qSetup.count)) qSetup.count = 20;
 
     view.innerHTML = `
       <div class="section-head" style="margin-top:0">
-        <div><h2 style="font-size:22px">Trắc nghiệm</h2><p>Chọn phạm vi, số câu và chế độ rồi bắt đầu</p></div>
-        <span class="tag lime">${QUIZ.length} câu hỏi</span>
+        <div><h2 style="font-size:22px">Trắc nghiệm</h2><p>Hai ngân hàng tách riêng: 55 câu chính thức và bộ luyện thêm cùng dạng</p></div>
+        <span class="tag lime">${bankName(qBank)} · ${pool.length} câu</span>
       </div>
 
       <div class="setup-grid">
         <div class="card pad">
           <div class="setup-block">
-            <h4>1 · Chọn chương</h4>
+            <h4>1 · Ngân hàng câu hỏi</h4>
+            <div class="seg" id="qBankTabs">
+              <button data-bank="official" class="${qBank==='official'?'on':''}">Đề cương · ${QUIZ.length} câu chính thức</button>
+              <button data-bank="extra" class="${qBank==='extra'?'on':''}">Luyện thêm · ${QUIZ_BANK.length} câu cùng dạng</button>
+            </div>
+            <p style="font-size:11.5px;color:var(--dim);margin:9px 0 0;line-height:1.55">Ngân hàng <b>Đề cương</b> giữ nguyên 55 câu gốc. Ngân hàng <b>Luyện thêm</b> gồm các câu cùng kiểu (khái niệm, phân loại, cấu tạo, nguyên lý, công thức, thông số, so sánh, ứng dụng) trải đủ 11 chương, đã đối chiếu bài giảng.</p>
+          </div>
+
+          <div class="setup-block">
+            <h4>2 · Chọn chương</h4>
             <div class="chips" id="qChaps">
-              <button class="chip on" data-qch="all">Tất cả <span class="n">${QUIZ.length}</span></button>
+              <button class="chip on" data-qch="all">Tất cả <span class="n">${pool.length}</span></button>
               ${chaptersWithCount.map(({c,n}) => `<button class="chip" data-qch="${c.id}">${c.short} <span class="n">${n}</span></button>`).join('')}
             </div>
           </div>
 
           <div class="setup-block">
-            <h4>2 · Số câu</h4>
+            <h4>3 · Số câu</h4>
             <div class="seg" id="qCountSeg">
-              ${[10,20,30,50].map(n => `<button data-n="${n}" class="${n===20?'on':''}">${n} câu</button>`).join('')}
-              <button data-n="0">Tất cả</button>
+              ${countChoices.map(n => `<button data-n="${n}" class="${n===qSetup.count?'on':''}">${n} câu</button>`).join('')}
+              <button data-n="0" class="${qSetup.count===0?'on':''}">Tất cả</button>
             </div>
           </div>
 
           <div class="setup-block">
-            <h4>3 · Chế độ</h4>
+            <h4>4 · Chế độ</h4>
             <div class="seg" id="qMode">
               <button data-mode="practice" class="on">Luyện tập · hiện đáp án ngay</button>
               <button data-mode="exam">Thi thử · chỉ chấm cuối</button>
@@ -594,35 +624,48 @@
 
         <aside class="card pad setup-summary">
           <h4 style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:12px">Tóm tắt</h4>
+          <div class="summary-row"><span>Ngân hàng</span><b>${bankName(qBank)}</b></div>
           <div class="summary-row"><span>Phạm vi</span><b id="sumCh">Tất cả</b></div>
           <div class="summary-row"><span>Số câu</span><b id="sumN">20</b></div>
           <div class="summary-row"><span>Chế độ</span><b id="sumMode">Luyện tập</b></div>
-          <div class="summary-row"><span>Độ chính xác hiện tại</span><b>${quizSeen()?pct(quizCorrect(),quizSeen()):0}%</b></div>
-          <p style="font-size:11.5px;color:var(--dim);margin:14px 0 0;line-height:1.6">Mẹo: lần đầu chọn “Tất cả” + 30 câu để biết mình yếu chương nào, sau đó lọc đúng chương đó.</p>
+          <div class="summary-row"><span>Độ chính xác ngân hàng này</span><b>${stBank.acc}%</b></div>
+          <p style="font-size:11.5px;color:var(--dim);margin:14px 0 0;line-height:1.6">${qBank==='official' ? 'Đây là 55 câu chính thức trong đề cương, tách riêng để bạn luyện kỹ.' : 'Cùng dạng với đề cương nhưng trải rộng đủ 11 chương; dùng sau khi đã làm quen 55 câu chính thức.'}</p>
         </aside>
       </div>
 
-      <div class="section-head"><div><h2>Ôn theo chương</h2><p>Chọn nhanh một chương để luyện tập trung</p></div></div>
+      <div class="section-head"><div><h2>Ôn theo chương</h2><p>Chọn nhanh một chương của ngân hàng đang chọn</p></div></div>
       <div class="modes">
-        ${chaptersWithCount.slice(0,6).map(({c,n}) => `
+        ${chaptersWithCount.map(({c,n}) => {
+          const qs = pool.filter(q => q.ch === c.id);
+          const bs = bankStats(qs);
+          return `
           <a class="card card-hover pad" href="#/quiz" data-quick="${c.id}" style="padding:16px 18px">
             <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px">
               <span class="chap-dot" style="background:${chColor(c.id)};color:#08110a">${c.id.replace('C','')}</span>
               <h3 style="font-size:14px">${c.name}</h3>
             </div>
-            <p style="font-size:12px;color:var(--dim);margin:0">${n} câu · ${pct(QUIZ.filter(q=>q.ch===c.id).reduce((a,q)=>a+qStat(q.id).c,0), Math.max(1,QUIZ.filter(q=>q.ch===c.id).reduce((a,q)=>a+qStat(q.id).s,0)))}% đúng</p>
-          </a>`).join('')}
+            <p style="font-size:12px;color:var(--dim);margin:0">${n} câu · ${bs.acc}% đúng</p>
+          </a>`;
+        }).join('')}
       </div>
     `;
 
     const refresh = () => {
+      const pl = bankList();
       $('#sumCh').textContent = qSetup.ch.size ? Array.from(qSetup.ch).map(x => CH[x].short).join(', ') : 'Tất cả';
-      const poolN = qSetup.ch.size ? QUIZ.filter(q => qSetup.ch.has(q.ch)).length : QUIZ.length;
+      const poolN = qSetup.ch.size ? pl.filter(q => qSetup.ch.has(q.ch)).length : pl.length;
       $('#sumN').textContent = qSetup.count === 0 ? poolN : Math.min(qSetup.count, poolN);
       $('#sumMode').textContent = qSetup.instant ? 'Luyện tập' : 'Thi thử';
     };
     refresh();
 
+    $('#qBankTabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-bank]'); if (!b || b.dataset.bank === qBank) return;
+      qBank = b.dataset.bank;
+      qSetup.ch.clear();
+      if (qSetup.count !== 0 && !(qBank === 'extra' ? [10,20,30,50,80,100] : [10,20,30,50]).includes(qSetup.count)) qSetup.count = 20;
+      renderQuiz();
+    });
     $('#qChaps').addEventListener('click', e => {
       const b = e.target.closest('[data-qch]'); if (!b) return;
       const v = b.dataset.qch;
@@ -651,8 +694,8 @@
     });
     $('#startQuiz').onclick = () => startQuiz();
     $('#reviewWrong').onclick = () => {
-      const wrong = QUIZ.filter(q => qStat(q.id).s > 0 && qStat(q.id).c < qStat(q.id).s).map(q => q.id);
-      if (!wrong.length) { toast('Chưa có câu sai nào — làm một đề trước nhé'); return; }
+      const wrong = bankList().filter(q => qStat(q.id).s > 0 && qStat(q.id).c < qStat(q.id).s).map(q => q.id);
+      if (!wrong.length) { toast('Chưa có câu sai nào trong ngân hàng này — làm một đề trước nhé'); return; }
       startQuiz(wrong);
     };
     $$('[data-quick]').forEach(card => card.onclick = e => {
@@ -664,13 +707,18 @@
   }
 
   function startQuiz (ids) {
-    let pool = QUIZ.filter(q => (!qSetup.ch.size || qSetup.ch.has(q.ch)));
-    if (ids) pool = QUIZ.filter(q => ids.includes(q.id));
+    let pool, runBank = qBank;
+    if (ids) {
+      pool = ALL_QUIZ.filter(q => ids.includes(q.id));
+      if (pool.length) runBank = QUIZ.some(q => q.id === pool[0].id) ? 'official' : 'extra';
+    } else {
+      pool = bankList().filter(q => (!qSetup.ch.size || qSetup.ch.has(q.ch)));
+    }
     if (!pool.length) { toast('Không có câu nào trong phạm vi đã chọn'); return; }
     const list = qSetup.shuffle ? shuffle(pool) : pool;
     const take = ids ? list.length : (qSetup.count === 0 ? list.length : Math.min(qSetup.count, list.length));
     quizState = {
-      phase:'run', list:list.slice(0, take), idx:0, answers:new Array(take).fill(null),
+      phase:'run', bank:runBank, list:list.slice(0, take), idx:0, answers:new Array(take).fill(null),
       revealed:new Array(take).fill(false), instant:qSetup.instant, start:Date.now(), timer:null
     };
     stopTimer();
@@ -744,7 +792,7 @@
 
     body.innerHTML = `
       <div class="q-head">
-        <span class="q-index">CÂU ${st.idx+1} · ${CH[q.ch].short.toUpperCase()}${q.src==='Đề cương'?' · ĐỀ CƯƠNG':''}</span>
+        <span class="q-index">CÂU ${st.idx+1} · ${CH[q.ch].short.toUpperCase()} · ${q.src==='Đề cương'?'ĐỀ CƯƠNG':'LUYỆN THÊM'}${q.type && TYPE_LABELS[q.type] ? ' · ' + TYPE_LABELS[q.type].toUpperCase() : ''}</span>
         <span class="tag ${q.lvl===3?'amber':'lime'}">${q.lvl===3?'Khó':q.lvl===2?'Trung bình':'Cơ bản'}</span>
       </div>
       <h2 class="q-text">${q.q}</h2>
@@ -827,7 +875,7 @@
     });
     st.phase = 'result';
     st.result = { total, correct, byCh, dur: Math.floor((Date.now()-st.start)/1000) };
-    S.attempts.push({ d: new Date().toISOString(), total, correct, mode: st.instant ? 'practice' : 'exam' });
+    S.attempts.push({ d: new Date().toISOString(), total, correct, mode: st.instant ? 'practice' : 'exam', bank: st.bank || 'official' });
     S.attempts = S.attempts.slice(-40);
     save(); updateSide();
     renderQuizResult();
@@ -852,7 +900,7 @@
         <div>
           <span class="eyebrow">Kết quả</span>
           <h1 class="display" style="font-size:30px;margin:8px 0 6px">${p>=75?'Giữ phong độ này.':'Còn ' + (r.total-r.correct) + ' câu cần xem lại.'}</h1>
-          <p class="lead" style="font-size:13.5px">Thời gian ${Math.floor(r.dur/60)} phút ${r.dur%60} giây · ${st.instant?'Luyện tập':'Thi thử'}</p>
+          <p class="lead" style="font-size:13.5px">Thời gian ${Math.floor(r.dur/60)} phút ${r.dur%60} giây · ${st.instant?'Luyện tập':'Thi thử'} · ${st.bank==='extra'?'Ngân hàng luyện thêm':'55 câu đề cương'}</p>
           <div class="chips" style="margin-top:12px">
             ${Object.entries(r.byCh).map(([ch,v]) => `<span class="tag">${CH[ch].short}: ${v.c}/${v.t}</span>`).join('')}
           </div>
@@ -876,7 +924,7 @@
       </div>` : `<div class="card pad" style="margin-top:18px;text-align:center"><h3 style="font-size:16px">Không có câu sai 🎯</h3><p style="font-size:12.8px;color:var(--muted);margin:6px 0 0">Thử tăng số câu hoặc chọn chương khó hơn để kiểm tra lại.</p></div>`}
     `;
 
-    $('#againBtn').onclick = () => { quizState = null; renderQuiz(); };
+    $('#againBtn').onclick = () => { if (st.bank) qBank = st.bank; quizState = null; renderQuiz(); };
     const rw = $('#redoWrong');
     if (rw) rw.onclick = () => {
       const ids = wrong.map(x => x.q.id);
@@ -979,7 +1027,7 @@
 
     const rows = CHAPTERS.map(c => {
       const ts = THEORY.filter(t => t.ch === c.id);
-      const qs = QUIZ.filter(q => q.ch === c.id);
+      const qs = ALL_QUIZ.filter(q => q.ch === c.id);
       const tl = ts.filter(t => S.learned[t.id]).length;
       const qa = qs.reduce((a,q) => a + qStat(q.id).s, 0);
       const qc = qs.reduce((a,q) => a + qStat(q.id).c, 0);
@@ -1011,8 +1059,9 @@
           const p = pct(a.correct, a.total);
           const d = new Date(a.d);
           const ds = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-          return `<div class="hist-row" style="grid-template-columns:150px 1fr 92px">
-            <span>${ds}</span>
+          const bk = a.bank === 'extra' ? ' · Luyện thêm' : (a.bank === 'official' ? ' · Đề cương' : '');
+          return `<div class="hist-row" style="grid-template-columns:190px 1fr 112px">
+            <span>${ds}${bk}</span>
             <span class="bar"><i style="width:${p}%"></i></span>
             <span style="text-align:right">${a.correct}/${a.total} · ${p}%</span>
           </div>`;

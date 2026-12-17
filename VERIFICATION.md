@@ -1,7 +1,7 @@
 # Biên bản kiểm chứng nội dung
 
-**Môn:** Thiết bị điện – EMA 3131 · **Ngày rà soát:** 01/12/2026
-**Phạm vi:** 36 câu lý thuyết, 55 câu trắc nghiệm, 9 bài tập, 51 công thức trong `assets/js/`.
+**Môn:** Thiết bị điện – EMA 3131 · **Ngày rà soát:** 01/12/2026 (cập nhật ngân hàng luyện thêm 17/12/2026)
+**Phạm vi:** 36 câu lý thuyết, 55 câu trắc nghiệm chính thức, 124 câu trắc nghiệm luyện thêm, 9 bài tập, 51 công thức trong `assets/js/`.
 
 ---
 
@@ -231,3 +231,30 @@ mới; hình minh hoạ là typography và chuyển động, không phải sơ �
 - Đã chạy lại toàn bộ app sau khi sửa: 10 route đều render, **0 lỗi console**.
 - Các điểm **không thể xác nhận 100%** (vì đề không có đáp án và slide thiếu chương) đều đã được đánh dấu bằng ghi chú trong app, không trình bày như chân lý.
 - Nếu giảng viên có đáp án khác cho các câu 15, 16, 21, 28, 29, 40, 46, 47, 49, 51, 53, 54, 55: chỉ cần sửa trường `a` (chỉ số đáp án) trong `assets/js/data-quiz.js`, phần giải thích đã tách riêng.
+
+---
+
+## 12. Ngân hàng luyện thêm 124 câu (17/12/2026)
+
+**Mục tiêu:** 55 câu đề cương chỉ phủ 7/11 chương (C0, C3, C4, C5, C7, C8, C10); không có câu nào cho C1, C2, C6, C9. Bổ sung **124 câu luyện thêm** cùng các dạng với 55 câu chính thức, **tách riêng hoàn toàn** (file `assets/js/data-quiz-bank.js`, biến `window.QUIZ_BANK`; `data-quiz.js` giữ nguyên 55 câu và không bị sửa).
+
+**Phân bố 124 câu:**
+
+| Chương | C0 | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | Tổng |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Số câu | 10 | 12 | 12 | 10 | 12 | 12 | 12 | 10 | 12 | 10 | 12 | **124** |
+
+- Độ khó: 41 cơ bản / 47 trung bình / 36 khó.
+- Dạng câu: khái niệm 14, phân loại 12, cấu tạo 15, nguyên lý 19, công thức 12, thông số 12, ứng dụng 11, so sánh 17, tình huống 12.
+- Phân bố đáp án sau khi trộn: A=32, B=24, C=30, D=38 (không lệch hẳn về một phương án).
+
+**Quy trình biên soạn & kiểm duyệt (có dùng NotebookLM MCP + web):**
+
+1. Đọc 55 câu chính thức, phân loại dạng câu và chương; tham khảo cấu trúc/kiểu câu từ các ngân hàng trắc nghiệm Khí cụ điện – Thiết bị điện trên web (Wayground “Ngân hàng câu hỏi trắc nghiệm Khí cụ điện – Chương 1” 142 câu; PDF “Chương 1 – Lý thuyết cơ sở KCĐ” ĐH Cao Thắng; letqa.vn bộ đề Khí cụ điện EPU; vietjack 200+ câu Thiết bị điện; Studocu EduQuiz Phần tử tự động).
+2. Sinh câu hỏi theo từng chương **từ nguồn bài giảng trong NotebookLM** (10 file slide PDF + `theory-review.md`, notebook “Tổng Quan Về Thiết Bị Điện”). Không copy nguyên văn câu từ web; chỉ học dạng câu và kiểm chứng nội dung theo slide môn học.
+3. **Lượt kiểm duyệt 1 (NotebookLM):** gửi 124 câu (từng phần ≤ 3100 ký tự) kèm đáp án + giải thích, yêu cầu báo câu sai/mơ hồ/đáp án phụ. Kết quả: toàn bộ 11 chương trả `[]` (đạt); riêng 1 đề xuất sửa công thức giải thích câu `lt-c0-07` dùng công thức suy diễn khác slide — đã hỏi lại trực tiếp NotebookLM và giữ đúng công thức slide (2.3): `Rtx = ρ/√(F.n/(δd.π))`.
+4. **Lượt kiểm duyệt 2 độc lập (NotebookLM):** ẩn đáp án, hỏi lại NotebookLM chọn đáp án đúng cho tất cả 124 câu (20 lượt hỏi). Kết quả: **0/124 câu lệch đáp án**.
+5. **Rà soát thủ công + tự động:** phát hiện và thay 3 câu C0 trùng lặp nội dung (trùng C2/C3) + 1 câu C10 trùng điều kiện hồ quang AC bằng câu mới; xóa toàn bộ ký hiệu trích dẫn `[1]`, `[2]` sót trong giải thích; thống nhất góc lệch vòng chống rung **50–80°** (lý tưởng 90°) theo slide; sửa giải thích `lt-c0-07` đúng công thức slide; xóa cụm “Theo tài liệu…” khỏi đề bài. Script kiểm tra: 124/124 câu đủ trường, 4 phương án không trùng, chỉ số đáp án hợp lệ, 0 câu trùng đề, 0 citation sót, đủ 11 chương.
+6. **Kiểm thử giao diện (Playwright + Chrome headless):** mở app từ HTTP local, xác nhận `QUIZ=55`, `QUIZ_BANK=124`, sidebar hiển thị `55+124`; tab “Đề cương” mặc định hiện 55 câu, tab “Luyện thêm” hiện 124 câu / 12 chip chương; làm bài 10 câu ngân hàng luyện thêm thấy nhãn `LUYỆN THÊM` + dạng câu, kết quả ghi rõ “Ngân hàng luyện thêm”, trang Tiến độ ghi nhãn ngân hàng; **0 lỗi console**.
+
+**Lưu ý:** 124 câu là **câu luyện thêm do biên soạn theo nguồn môn học**, không phải câu trong đề cương chính thức; nếu giảng viên có đáp án/khái niệm khác với slide thì ưu tiên nguồn giảng viên. 55 câu đề cương vẫn nằm nguyên trong `data-quiz.js` và hiển thị riêng trong tab “Đề cương”.

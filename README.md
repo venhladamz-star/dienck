@@ -15,7 +15,7 @@ Nhấp đúp vào `index.html` (hoặc chuột phải → Open with → Chrome/E
 |---|---|
 | **Tổng quan** | Tiến độ tổng, thống kê, lộ trình theo chương |
 | **Lý thuyết** | 36 câu tự luận (đúng đề cương) + dàn ý, công thức, “ý chính cần nhớ”, đánh dấu đã nắm / bookmark; **video bài giảng** phát ngay trong trang, chia đôi màn hình với nội dung |
-| **Trắc nghiệm** | 55 câu chính thức trong đề cương, mỗi câu có giải thích và ghi chú |
+| **Trắc nghiệm** | 2 ngân hàng tách riêng: **55 câu chính thức** trong đề cương và **124 câu luyện thêm** cùng dạng (đủ 11 chương C0–C10, có tag dạng câu hỏi, giải thích và ghi chú) |
 | **Bài tập** | Dạng 1: BT1–BT4 có lời giải từng bước; Dạng 2: 3 ví dụ mạch + 2 bài thiết kế (sao/tam giác đảo chiều, tuần tự 3 động cơ Auto/Manual) |
 | **Công thức** | 51 công thức gom theo 8 nhóm |
 | **Tiến độ** | Độ chính xác, lịch sử làm bài, xuất/nhập tiến độ JSON |
@@ -40,7 +40,8 @@ web/
 │     ├─ data-theory-1.js   câu 1–14
 │     ├─ data-theory-2.js   câu 15–27
 │     ├─ data-theory-3.js   câu 28–36
-│     ├─ data-quiz.js       55 câu trắc nghiệm (đề cương)
+│     ├─ data-quiz.js       55 câu trắc nghiệm chính thức (đề cương)
+│     ├─ data-quiz-bank.js  124 câu luyện thêm cùng dạng (tách riêng)
 │     ├─ data-exercises.js  bài tập + lời giải
 │     ├─ data-formulas.js   sổ tay công thức
 │     └─ app.js             toàn bộ logic giao diện
@@ -69,7 +70,8 @@ Lý thuyết dùng cấu trúc `{ id, ch, title, q, tags, html, key }` — `html
 
 ## Ghi chú nội dung
 
-- 55 câu trắc nghiệm đầu tiên là nguyên văn đề cương; đáp án do người biên soạn xác định (đề không có đáp án chính thức). Những câu có phương án gây tranh luận đều có trường `note` giải thích.
+- 55 câu trong `data-quiz.js` là nguyên văn đề cương, **giữ nguyên và tách riêng** khỏi ngân hàng luyện thêm; đáp án do người biên soạn xác định (đề không có đáp án chính thức). Những câu có phương án gây tranh luận đều có trường `note` giải thích.
+- 124 câu trong `data-quiz-bank.js` được biên soạn theo cùng các dạng câu của 55 câu chính thức (khái niệm, phân loại, cấu tạo, nguyên lý, công thức, thông số, so sánh, ứng dụng, tình huống), phủ đủ 11 chương; nội dung bám sát slide bài giảng + `theory-review.md`, đã kiểm duyệt chéo bằng NotebookLM (xem `VERIFICATION.md` mục 12). Đây là **câu luyện thêm**, không phải câu trong đề cương chính thức.
 - 4 câu hỏi có hình (nút ấn, ký hiệu rơ le thời gian, mạch đảo chiều, rơ le thời gian thực tế) dùng ảnh cắt trực tiếp từ PDF đề cương.
 - BT3 và BT4 trong đề cương bị mất hình/bảng tra trong bản PDF, nên lời giải trình bày đúng trình tự và công thức, có ghi rõ phần dữ kiện còn thiếu.
 
